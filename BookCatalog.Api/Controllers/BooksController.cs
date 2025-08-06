@@ -51,6 +51,24 @@ namespace BookCatalog.Api.Controllers
                 return StatusCode(500, "An error occurred while retrieving the book");
             }
         }
+        [HttpPut("{id}")]
+        public async Task<IActionResult> UpdateBook(int id, [FromBody] UpdateBookDto dto)
+        {
+            var updated = await _bookService.UpdateAsync(id, dto);
+            if (updated == null)
+                return NotFound();
+
+            return NoContent();
+        }
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteBook(int id)
+        {
+            var deleted = await _bookService.DeleteAsync(id);
+            if (deleted == null)
+                return NotFound();
+
+            return NoContent(); // 204 - deleted successfully, no response body needed
+        }
 
         [HttpPost]
         public async Task<ActionResult<BookDto>> Post([FromBody] CreateBookDto dto)

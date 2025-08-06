@@ -5,6 +5,7 @@
     using BookCatalog.Infrastructure.Data;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Logging;
+    using sun.java2d.loops;
 
     public class BookRepository : IBookRepository
     {
@@ -68,10 +69,50 @@
                 throw;
             }
         }
+        public async Task UpdateAsync(Book book)
+        {
+            try
+            {
+                _context.Books.Update(book);
+                await _context.SaveChangesAsync();
 
+                _logger.LogInformation("Successfully updated book with ID {BookId}", book.Id);
+            }
+            catch (DbUpdateException dbEx)
+            {
+                _logger.LogError(dbEx, "Database update error for book ID {BookId}", book.Id);
+                throw;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Unexpected error updating book ID {BookId}: {Message}", book.Id, ex.Message);
+                throw;
+            }
+        }
         public async Task SaveChangesAsync()
         {
             await _context.SaveChangesAsync();
+        }
+
+        public async Task DeleteAsync(Book book)
+        {
+            try
+            {
+                _context.Books.Remove(book);
+                await _context.SaveChangesAsync();
+
+                _logger.LogInformation("Successfully deleted book with ID {BookId}", book.Id);
+            }
+            catch (DbUpdateException dbEx)
+            {
+                _logger.LogError(dbEx, "Database update error deleting book with ID {BookId}", book.Id);
+                throw;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Unexpected error deleting book with ID {BookId}: {Message}", book.Id, ex.Message);
+                throw;
+            }
         }
     }
 }

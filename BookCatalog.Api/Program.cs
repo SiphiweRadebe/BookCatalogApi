@@ -26,6 +26,7 @@ builder.Services.AddScoped<IBookService, BookService>();
 // AutoMapper - THIS IS CRITICAL
 builder.Services.AddAutoMapper(typeof(MappingProfile));
 
+
 // Add logging
 builder.Services.AddLogging();
 

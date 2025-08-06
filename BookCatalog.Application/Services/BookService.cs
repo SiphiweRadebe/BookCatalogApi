@@ -4,6 +4,7 @@
     using BookCatalog.Application.DTOs;
     using BookCatalog.Application.Interfaces;
     using BookCatalog.Domain.Entities;
+    using BookCatalog.Infrastructure.Data;
 
     public class BookService : IBookService
     {
@@ -34,6 +35,8 @@
         //    var createdBook = await _bookRepository.AddAsync(book);
         //    return _mapper.Map<BookDto>(createdBook);
         //}
+        
+
         public async Task<BookDto> CreateAsync(CreateBookDto dto)
         {
             // Manual mapping instead of AutoMapper
@@ -58,5 +61,46 @@
                 Genre = createdBook.Genre
             };
         }
+
+        public async Task<BookDto?> UpdateAsync(int id, UpdateBookDto dto)
+        {
+            var book = await _bookRepository.GetByIdAsync(id);
+            if (book is null) return null;
+
+            book.Title = dto.Title;
+            book.Author = dto.Author;
+            book.YearPublished = dto.YearPublished;
+            book.Genre = dto.Genre;
+
+            await _bookRepository.UpdateAsync(book);
+
+            return new BookDto
+            {
+                Id = book.Id,
+                Title = book.Title,
+                Author = book.Author,
+                YearPublished = book.YearPublished,
+                Genre = book.Genre
+            };
+        }
+
+
+        public async Task<BookDto?> DeleteAsync(int id)
+        {
+            var book = await _bookRepository.GetByIdAsync(id);
+            if (book is null) return null;
+
+            await _bookRepository.DeleteAsync(book);
+
+            return new BookDto
+            {
+                Id = book.Id,
+                Title = book.Title,
+                Author = book.Author,
+                YearPublished = book.YearPublished,
+                Genre = book.Genre
+            };
+        }
+
     }
 }
