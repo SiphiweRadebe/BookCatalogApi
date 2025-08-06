@@ -7,37 +7,39 @@ using Microsoft.EntityFrameworkCore;
 
 
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(
-        builder.Configuration.GetConnectionString("DefaultConnection"),
-        x => x.MigrationsAssembly("BookCatalog.Infrastructure")
-    )
-);
 
-// SQL Server connection string
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
-
-// Add AutoMapper
-builder.Services.AddAutoMapper(typeof(MappingProfile).Assembly);
-
-// Register BookService
-builder.Services.AddScoped<IBookService, BookService>();
-builder.Services.AddScoped<IBookRepository, BookRepository>();
-builder.Services.AddAutoMapper(typeof(Program));
+// Add services to the container
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+// Database Context
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// Repository Pattern
+builder.Services.AddScoped<IBookRepository, BookRepository>();
+
+// Application Services
+builder.Services.AddScoped<IBookService, BookService>();
+
+// AutoMapper - THIS IS CRITICAL
+builder.Services.AddAutoMapper(typeof(MappingProfile));
+
+// Add logging
+builder.Services.AddLogging();
+
 var app = builder.Build();
-//using (var scope = app.Services.CreateScope())
-//{
-//    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-//    db.Database.Migrate(); // Automatically creates and migrates DB if it doesn't exist
-//}
-app.UseSwagger();
-app.UseSwaggerUI();
+
+// Configure the HTTP request pipeline
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
 app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
+
 app.Run();

@@ -7,9 +7,14 @@ namespace BookCatalog.Application.Mapping;
 
 public class MappingProfile : Profile
 {
+    
     public MappingProfile()
     {
-        CreateMap<Domain.Entities.Book, BookDto>().ReverseMap();
-        
+        // CreateBookDto to Book entity (for creating new books)
+        CreateMap<CreateBookDto, Domain.Entities.Book>()
+            .ForMember(dest => dest.Id, opt => opt.Ignore()); // Ignore Id since it's auto-generated
+
+        // Book entity to BookDto (for returning data)
+        CreateMap<Domain.Entities.Book, BookDto>();
     }
 }

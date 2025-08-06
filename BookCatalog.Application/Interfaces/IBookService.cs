@@ -6,8 +6,7 @@
     {
         Task<IEnumerable<BookDto>> GetAllBooksAsync();
         Task<BookDto?> GetBookByIdAsync(int id);
-        Task AddBookAsync(BookDto bookDto);
         Task<BookDto> CreateAsync(CreateBookDto dto);
-        
+
     }
 }

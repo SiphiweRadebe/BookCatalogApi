@@ -6,6 +6,7 @@
     {
         Task<IEnumerable<Book>> GetAllAsync();
         Task<Book?> GetByIdAsync(int id);
-        Task AddAsync(Book book);
+        Task<Book> AddAsync(Book book); // Changed return type to Book
+        Task SaveChangesAsync(); // Added SaveChanges method
     }
 }
